@@ -8,6 +8,7 @@ from src.schemas.rutina import (
     RoutineCreate,
     RoutineRead,
     TraineeCreate,
+    TraineeProgressSummary,
     UserRead,
     WorkoutLogCreate,
     WorkoutLogRead,
@@ -97,5 +98,13 @@ def record_body_composition(payload: BodyCompositionCreate) -> BodyCompositionRe
 def list_body_compositions(trainee_id: int) -> list[BodyCompositionRead]:
     try:
         return store.list_body_compositions(trainee_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/trainees/{trainee_id}/summary", response_model=TraineeProgressSummary)
+def get_trainee_summary(trainee_id: int) -> TraineeProgressSummary:
+    try:
+        return store.get_trainee_progress_summary(trainee_id)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
