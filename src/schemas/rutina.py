@@ -117,3 +117,12 @@ class BodyCompositionRead(BaseModel):
     body_fat: float | None = None
     muscle_mass: float | None = None
     recorded_at: datetime
+
+
+class TraineeProgressSummary(BaseModel):
+    trainee_id: int
+    routine_count: int
+    workout_log_count: int
+    total_sets_logged: int
+    latest_weight: float | None = None
+    latest_body_fat: float | None = None

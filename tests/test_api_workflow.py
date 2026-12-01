@@ -92,3 +92,13 @@ def test_body_composition_tracking() -> None:
     list_res = client.get(f"/api/v1/trainees/{trainee_id}/body-compositions")
     assert list_res.status_code == 200
     assert len(list_res.json()) == 1
+
+    summary_res = client.get(f"/api/v1/trainees/{trainee_id}/summary")
+    assert summary_res.status_code == 200
+    summary = summary_res.json()
+    assert summary["trainee_id"] == trainee_id
+    assert summary["latest_weight"] == 76.4
+    assert summary["latest_body_fat"] == 16.5
+
+    missing_res = client.get("/api/v1/trainees/9999/summary")
+    assert missing_res.status_code == 404

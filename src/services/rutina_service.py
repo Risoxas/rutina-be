@@ -10,6 +10,7 @@ from src.schemas.rutina import (
     RoutineExerciseRead,
     RoutineRead,
     TraineeCreate,
+    TraineeProgressSummary,
     UserRead,
     WorkoutLogCreate,
     WorkoutLogRead,
@@ -152,6 +153,22 @@ class RutinaStore:
         if trainee_id not in self._users:
             raise LookupError("Trainee not found.")
         return [c for c in self._body_compositions.values() if c.trainee_id == trainee_id]
+
+    def get_trainee_progress_summary(self, trainee_id: int) -> TraineeProgressSummary:
+        if trainee_id not in self._users:
+            raise LookupError("Trainee not found.")
+        routines = self.list_trainee_routines(trainee_id)
+        logs = self.list_trainee_logs(trainee_id)
+        comps = self.list_body_compositions(trainee_id)
+        latest_comp = comps[-1] if comps else None
+        return TraineeProgressSummary(
+            trainee_id=trainee_id,
+            routine_count=len(routines),
+            workout_log_count=len(logs),
+            total_sets_logged=sum(len(log.exercises) for log in logs),
+            latest_weight=latest_comp.weight if latest_comp else None,
+            latest_body_fat=latest_comp.body_fat if latest_comp else None,
+        )
 
 
 store = RutinaStore()
