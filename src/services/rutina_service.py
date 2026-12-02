@@ -6,6 +6,7 @@ from src.schemas.rutina import (
     BodyCompositionRead,
     ExerciseCreate,
     ExerciseRead,
+    ExerciseUpdate,
     RoutineCreate,
     RoutineExerciseRead,
     RoutineRead,
@@ -71,6 +72,23 @@ class RutinaStore:
 
     def list_exercises(self) -> list[ExerciseRead]:
         return list(self._exercises.values())
+
+    def update_exercise(self, exercise_id: int, payload: ExerciseUpdate) -> ExerciseRead:
+        exercise = self._exercises.get(exercise_id)
+        if not exercise:
+            raise LookupError("Exercise not found.")
+        updated = exercise.model_copy(
+            update={
+                "description": (
+                    payload.description
+                    if payload.description is not None
+                    else exercise.description
+                ),
+                "video_url": payload.video_url,
+            }
+        )
+        self._exercises[exercise_id] = updated
+        return updated
 
     def create_routine(self, payload: RoutineCreate) -> RoutineRead:
         trainee = self._users.get(payload.trainee_id)

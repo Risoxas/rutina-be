@@ -5,6 +5,7 @@ from src.schemas.rutina import (
     BodyCompositionRead,
     ExerciseCreate,
     ExerciseRead,
+    ExerciseUpdate,
     RoutineCreate,
     RoutineRead,
     TraineeCreate,
@@ -48,6 +49,14 @@ def create_exercise(payload: ExerciseCreate) -> ExerciseRead:
 @router.get("/exercises", response_model=list[ExerciseRead])
 def list_exercises() -> list[ExerciseRead]:
     return store.list_exercises()
+
+
+@router.patch("/exercises/{exercise_id}", response_model=ExerciseRead)
+def update_exercise(exercise_id: int, payload: ExerciseUpdate) -> ExerciseRead:
+    try:
+        return store.update_exercise(exercise_id, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.post("/routines", response_model=RoutineRead, status_code=status.HTTP_201_CREATED)

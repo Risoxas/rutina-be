@@ -102,3 +102,30 @@ def test_body_composition_tracking() -> None:
 
     missing_res = client.get("/api/v1/trainees/9999/summary")
     assert missing_res.status_code == 404
+
+
+def test_update_exercise_video_url() -> None:
+    ex_res = client.post("/api/v1/exercises", json={"name": "Incline Dumbbell Press"})
+    assert ex_res.status_code == 201
+    ex_id = ex_res.json()["id"]
+    assert ex_res.json()["video_url"] is None
+
+    bad_res = client.patch(
+        f"/api/v1/exercises/{ex_id}",
+        json={"video_url": "javascript:alert(1)"},
+    )
+    assert bad_res.status_code == 422
+
+    patch_res = client.patch(
+        f"/api/v1/exercises/{ex_id}",
+        json={
+            "description": "30-degree bench angle",
+            "video_url": "https://youtu.be/Srq1Fq65g2A",
+        },
+    )
+    assert patch_res.status_code == 200
+    assert patch_res.json()["video_url"] == "https://youtu.be/Srq1Fq65g2A"
+    assert patch_res.json()["description"] == "30-degree bench angle"
+
+    not_found = client.patch("/api/v1/exercises/9999", json={"video_url": None})
+    assert not_found.status_code == 404

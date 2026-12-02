@@ -51,6 +51,16 @@ class ExerciseRead(BaseModel):
     video_url: str | None = None
 
 
+class ExerciseUpdate(BaseModel):
+    description: str | None = None
+    video_url: str | None = Field(default=None, max_length=500)
+
+    @field_validator("video_url")
+    @classmethod
+    def validate_video_url(cls, value: str | None) -> str | None:
+        return ExerciseCreate.validate_video_url(value)
+
+
 class RoutineExerciseInput(BaseModel):
     exercise_id: int
     sets: int = Field(ge=1, le=50)
