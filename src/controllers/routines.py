@@ -75,6 +75,22 @@ def list_trainee_routines(trainee_id: int) -> list[RoutineRead]:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+@router.get("/routines/{routine_id}", response_model=RoutineRead)
+def get_routine(routine_id: int) -> RoutineRead:
+    try:
+        return store.get_routine(routine_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.delete("/routines/{routine_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_routine(routine_id: int) -> None:
+    try:
+        store.delete_routine(routine_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.post("/workout-logs", response_model=WorkoutLogRead, status_code=status.HTTP_201_CREATED)
 def log_workout(payload: WorkoutLogCreate) -> WorkoutLogRead:
     try:

@@ -127,6 +127,17 @@ class RutinaStore:
             raise LookupError("Trainee not found.")
         return [r for r in self._routines.values() if r.trainee_id == trainee_id]
 
+    def get_routine(self, routine_id: int) -> RoutineRead:
+        routine = self._routines.get(routine_id)
+        if not routine:
+            raise LookupError("Routine not found.")
+        return routine
+
+    def delete_routine(self, routine_id: int) -> None:
+        if routine_id not in self._routines:
+            raise LookupError("Routine not found.")
+        del self._routines[routine_id]
+
     def log_workout(self, payload: WorkoutLogCreate) -> WorkoutLogRead:
         if payload.trainee_id not in self._users:
             raise LookupError("Trainee not found.")

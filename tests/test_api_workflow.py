@@ -129,3 +129,29 @@ def test_update_exercise_video_url() -> None:
 
     not_found = client.patch("/api/v1/exercises/9999", json={"video_url": None})
     assert not_found.status_code == 404
+
+
+def test_get_and_delete_routine() -> None:
+    trainee_res = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "delroutine@rutina.app", "name": "Elena"},
+    )
+    assert trainee_res.status_code == 201
+    trainee_id = trainee_res.json()["id"]
+
+    routine_res = client.post(
+        "/api/v1/routines",
+        json={"name": "Mobility Warmup", "trainee_id": trainee_id, "exercises": []},
+    )
+    assert routine_res.status_code == 201
+    routine_id = routine_res.json()["id"]
+
+    get_res = client.get(f"/api/v1/routines/{routine_id}")
+    assert get_res.status_code == 200
+    assert get_res.json()["name"] == "Mobility Warmup"
+
+    del_res = client.delete(f"/api/v1/routines/{routine_id}")
+    assert del_res.status_code == 204
+
+    after_del = client.get(f"/api/v1/routines/{routine_id}")
+    assert after_del.status_code == 404
