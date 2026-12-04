@@ -10,6 +10,7 @@ from src.schemas.rutina import (
     RoutineCreate,
     RoutineExerciseRead,
     RoutineRead,
+    RoutineUpdate,
     TraineeCreate,
     TraineeProgressSummary,
     UserRead,
@@ -137,6 +138,43 @@ class RutinaStore:
         if routine_id not in self._routines:
             raise LookupError("Routine not found.")
         del self._routines[routine_id]
+
+    def update_routine(self, routine_id: int, payload: RoutineUpdate) -> RoutineRead:
+        routine = self._routines.get(routine_id)
+        if not routine:
+            raise LookupError("Routine not found.")
+
+        items = routine.exercises
+        if payload.exercises is not None:
+            items = []
+            for entry in sorted(payload.exercises, key=lambda item: item.order):
+                exercise = self._exercises.get(entry.exercise_id)
+                if not exercise:
+                    raise LookupError(f"Exercise {entry.exercise_id} not found.")
+                items.append(
+                    RoutineExerciseRead(
+                        exercise_id=exercise.id,
+                        exercise_name=exercise.name,
+                        video_url=exercise.video_url,
+                        sets=entry.sets,
+                        reps=entry.reps,
+                        order=entry.order,
+                    )
+                )
+
+        updated = routine.model_copy(
+            update={
+                "name": payload.name if payload.name is not None else routine.name,
+                "description": (
+                    payload.description
+                    if payload.description is not None
+                    else routine.description
+                ),
+                "exercises": items,
+            }
+        )
+        self._routines[routine_id] = updated
+        return updated
 
     def log_workout(self, payload: WorkoutLogCreate) -> WorkoutLogRead:
         if payload.trainee_id not in self._users:

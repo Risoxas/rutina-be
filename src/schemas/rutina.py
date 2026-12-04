@@ -75,6 +75,12 @@ class RoutineCreate(BaseModel):
     exercises: list[RoutineExerciseInput] = Field(default_factory=list)
 
 
+class RoutineUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = None
+    exercises: list[RoutineExerciseInput] | None = None
+
+
 class RoutineExerciseRead(BaseModel):
     exercise_id: int
     exercise_name: str

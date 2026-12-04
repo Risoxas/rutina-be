@@ -155,3 +155,37 @@ def test_get_and_delete_routine() -> None:
 
     after_del = client.get(f"/api/v1/routines/{routine_id}")
     assert after_del.status_code == 404
+
+
+def test_update_routine_endpoint() -> None:
+    trainee_res = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "uproutine@rutina.app", "name": "Leo"},
+    )
+    assert trainee_res.status_code == 201
+    trainee_id = trainee_res.json()["id"]
+
+    ex_res = client.post("/api/v1/exercises", json={"name": "Pull Up"})
+    assert ex_res.status_code == 201
+    ex_id = ex_res.json()["id"]
+
+    routine_res = client.post(
+        "/api/v1/routines",
+        json={"name": "Upper A", "trainee_id": trainee_id, "exercises": []},
+    )
+    assert routine_res.status_code == 201
+    routine_id = routine_res.json()["id"]
+
+    upd_res = client.put(
+        f"/api/v1/routines/{routine_id}",
+        json={
+            "name": "Upper A (Updated)",
+            "exercises": [{"exercise_id": ex_id, "sets": 3, "reps": 10, "order": 1}],
+        },
+    )
+    assert upd_res.status_code == 200
+    assert upd_res.json()["name"] == "Upper A (Updated)"
+    assert len(upd_res.json()["exercises"]) == 1
+
+    missing = client.put("/api/v1/routines/9999", json={"name": "Nope"})
+    assert missing.status_code == 404
