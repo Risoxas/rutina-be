@@ -8,6 +8,7 @@ from src.schemas.rutina import (
     ExerciseUpdate,
     RoutineCreate,
     RoutineRead,
+    RoutineUpdate,
     TraineeCreate,
     TraineeProgressSummary,
     UserRead,
@@ -87,6 +88,14 @@ def get_routine(routine_id: int) -> RoutineRead:
 def delete_routine(routine_id: int) -> None:
     try:
         store.delete_routine(routine_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.put("/routines/{routine_id}", response_model=RoutineRead)
+def update_routine(routine_id: int, payload: RoutineUpdate) -> RoutineRead:
+    try:
+        return store.update_routine(routine_id, payload)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
