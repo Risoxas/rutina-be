@@ -71,8 +71,16 @@ class RutinaStore:
         self._next_exercise_id += 1
         return exercise
 
-    def list_exercises(self) -> list[ExerciseRead]:
-        return list(self._exercises.values())
+    def list_exercises(self, query: str | None = None) -> list[ExerciseRead]:
+        items = list(self._exercises.values())
+        if not query or not query.strip():
+            return items
+        q = query.strip().lower()
+        return [
+            ex
+            for ex in items
+            if q in ex.name.lower() or (ex.description and q in ex.description.lower())
+        ]
 
     def update_exercise(self, exercise_id: int, payload: ExerciseUpdate) -> ExerciseRead:
         exercise = self._exercises.get(exercise_id)
