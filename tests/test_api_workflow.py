@@ -189,3 +189,23 @@ def test_update_routine_endpoint() -> None:
 
     missing = client.put("/api/v1/routines/9999", json={"name": "Nope"})
     assert missing.status_code == 404
+
+
+def test_search_exercises_by_query() -> None:
+    client.post(
+        "/api/v1/exercises",
+        json={"name": "Bulgarian Split Squat", "description": "Unilateral leg strength"},
+    )
+    client.post(
+        "/api/v1/exercises",
+        json={"name": "Face Pull", "description": "Rear delt stability"},
+    )
+
+    leg_res = client.get("/api/v1/exercises", params={"q": "leg"})
+    assert leg_res.status_code == 200
+    assert any(item["name"] == "Bulgarian Split Squat" for item in leg_res.json())
+    assert all(item["name"] != "Face Pull" for item in leg_res.json())
+
+    all_res = client.get("/api/v1/exercises")
+    assert all_res.status_code == 200
+    assert len(all_res.json()) >= 2

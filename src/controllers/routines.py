@@ -48,8 +48,8 @@ def create_exercise(payload: ExerciseCreate) -> ExerciseRead:
 
 
 @router.get("/exercises", response_model=list[ExerciseRead])
-def list_exercises() -> list[ExerciseRead]:
-    return store.list_exercises()
+def list_exercises(q: str | None = None) -> list[ExerciseRead]:
+    return store.list_exercises(q)
 
 
 @router.patch("/exercises/{exercise_id}", response_model=ExerciseRead)
