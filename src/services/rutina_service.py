@@ -60,6 +60,15 @@ class RutinaStore:
             raise LookupError("Trainer not found.")
         return [u for u in self._users.values() if u.trainer_id == trainer_id]
 
+    def unassign_trainee(self, trainer_id: int, trainee_id: int) -> None:
+        trainer = self._users.get(trainer_id)
+        if not trainer or trainer.role != Role.TRAINER:
+            raise LookupError("Trainer not found.")
+        trainee = self._users.get(trainee_id)
+        if not trainee or trainee.trainer_id != trainer_id:
+            raise LookupError("Trainee not assigned to this trainer.")
+        self._users[trainee_id] = trainee.model_copy(update={"trainer_id": None})
+
     def create_exercise(self, payload: ExerciseCreate) -> ExerciseRead:
         exercise = ExerciseRead(
             id=self._next_exercise_id,
