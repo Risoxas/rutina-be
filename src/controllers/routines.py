@@ -42,6 +42,17 @@ def list_trainees(trainer_id: int) -> list[UserRead]:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+@router.delete(
+    "/trainers/{trainer_id}/trainees/{trainee_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def unassign_trainee(trainer_id: int, trainee_id: int) -> None:
+    try:
+        store.unassign_trainee(trainer_id, trainee_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.post("/exercises", response_model=ExerciseRead, status_code=status.HTTP_201_CREATED)
 def create_exercise(payload: ExerciseCreate) -> ExerciseRead:
     return store.create_exercise(payload)

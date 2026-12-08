@@ -209,3 +209,21 @@ def test_search_exercises_by_query() -> None:
     all_res = client.get("/api/v1/exercises")
     assert all_res.status_code == 200
     assert len(all_res.json()) >= 2
+
+
+def test_unassign_trainee_from_trainer() -> None:
+    add_res = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "unassign@rutina.app", "name": "Carlos"},
+    )
+    assert add_res.status_code == 201
+    trainee_id = add_res.json()["id"]
+
+    del_res = client.delete(f"/api/v1/trainers/1/trainees/{trainee_id}")
+    assert del_res.status_code == 204
+
+    roster = client.get("/api/v1/trainers/1/trainees").json()
+    assert all(u["id"] != trainee_id for u in roster)
+
+    repeat_res = client.delete(f"/api/v1/trainers/1/trainees/{trainee_id}")
+    assert repeat_res.status_code == 404
