@@ -227,3 +227,26 @@ def test_unassign_trainee_from_trainer() -> None:
 
     repeat_res = client.delete(f"/api/v1/trainers/1/trainees/{trainee_id}")
     assert repeat_res.status_code == 404
+
+
+def test_workout_log_calculates_total_volume() -> None:
+    trainee_res = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "volume@rutina.app", "name": "Nina"},
+    )
+    assert trainee_res.status_code == 201
+    trainee_id = trainee_res.json()["id"]
+
+    ex_id = client.post("/api/v1/exercises", json={"name": "Deadlift"}).json()["id"]
+    log_res = client.post(
+        "/api/v1/workout-logs",
+        json={
+            "trainee_id": trainee_id,
+            "exercises": [
+                {"exercise_id": ex_id, "set_number": 1, "reps": 5, "weight": 100.0},
+                {"exercise_id": ex_id, "set_number": 2, "reps": 5, "weight": 110.0},
+            ],
+        },
+    )
+    assert log_res.status_code == 201
+    assert log_res.json()["total_volume"] == 1050.0

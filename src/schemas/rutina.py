@@ -117,6 +117,7 @@ class WorkoutLogRead(BaseModel):
     routine_id: int | None = None
     logged_at: datetime
     exercises: list[WorkoutExerciseLogInput]
+    total_volume: float = 0.0
 
 
 class BodyCompositionCreate(BaseModel):
