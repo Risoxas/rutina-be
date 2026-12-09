@@ -202,12 +202,17 @@ class RutinaStore:
             if entry.exercise_id not in self._exercises:
                 raise LookupError(f"Exercise {entry.exercise_id} not found.")
 
+        total_volume = round(
+            sum(entry.reps * entry.weight for entry in payload.exercises),
+            2,
+        )
         log = WorkoutLogRead(
             id=self._next_log_id,
             trainee_id=payload.trainee_id,
             routine_id=payload.routine_id,
             logged_at=datetime.now(UTC),
             exercises=payload.exercises,
+            total_volume=total_volume,
         )
         self._workout_logs[log.id] = log
         self._next_log_id += 1
