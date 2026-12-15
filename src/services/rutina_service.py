@@ -5,6 +5,7 @@ from src.schemas.rutina import (
     BodyCompositionCreate,
     BodyCompositionRead,
     ExerciseCreate,
+    ExercisePersonalRecord,
     ExerciseRead,
     ExerciseUpdate,
     RoutineCreate,
@@ -257,6 +258,31 @@ class RutinaStore:
             total_sets_logged=sum(len(log.exercises) for log in logs),
             latest_weight=latest_comp.weight if latest_comp else None,
             latest_body_fat=latest_comp.body_fat if latest_comp else None,
+        )
+
+    def get_trainee_exercise_pr(
+        self, trainee_id: int, exercise_id: int
+    ) -> ExercisePersonalRecord:
+        if trainee_id not in self._users:
+            raise LookupError("Trainee not found.")
+        if exercise_id not in self._exercises:
+            raise LookupError("Exercise not found.")
+        matching = [
+            entry
+            for log in self.list_trainee_logs(trainee_id)
+            for entry in log.exercises
+            if entry.exercise_id == exercise_id
+        ]
+        if not matching:
+            return ExercisePersonalRecord(trainee_id=trainee_id, exercise_id=exercise_id)
+        max_weight = max(entry.weight for entry in matching)
+        max_reps_at_pr = max(entry.reps for entry in matching if entry.weight == max_weight)
+        return ExercisePersonalRecord(
+            trainee_id=trainee_id,
+            exercise_id=exercise_id,
+            max_weight=max_weight,
+            max_reps_at_pr=max_reps_at_pr,
+            total_sets=len(matching),
         )
 
 

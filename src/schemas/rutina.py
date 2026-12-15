@@ -143,3 +143,11 @@ class TraineeProgressSummary(BaseModel):
     total_sets_logged: int
     latest_weight: float | None = None
     latest_body_fat: float | None = None
+
+
+class ExercisePersonalRecord(BaseModel):
+    trainee_id: int
+    exercise_id: int
+    max_weight: float = 0.0
+    max_reps_at_pr: int = 0
+    total_sets: int = 0
