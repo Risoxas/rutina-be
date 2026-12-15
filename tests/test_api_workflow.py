@@ -250,3 +250,12 @@ def test_workout_log_calculates_total_volume() -> None:
     )
     assert log_res.status_code == 201
     assert log_res.json()["total_volume"] == 1050.0
+
+    pr_res = client.get(f"/api/v1/trainees/{trainee_id}/exercises/{ex_id}/pr")
+    assert pr_res.status_code == 200
+    assert pr_res.json()["max_weight"] == 110.0
+    assert pr_res.json()["max_reps_at_pr"] == 5
+    assert pr_res.json()["total_sets"] == 2
+
+    missing_pr = client.get(f"/api/v1/trainees/{trainee_id}/exercises/9999/pr")
+    assert missing_pr.status_code == 404
