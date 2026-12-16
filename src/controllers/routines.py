@@ -12,6 +12,7 @@ from src.schemas.rutina import (
     RoutineUpdate,
     TraineeCreate,
     TraineeProgressSummary,
+    TrainerDashboardStats,
     UserRead,
     WorkoutLogCreate,
     WorkoutLogRead,
@@ -163,5 +164,13 @@ def get_trainee_summary(trainee_id: int) -> TraineeProgressSummary:
 def get_trainee_exercise_pr(trainee_id: int, exercise_id: int) -> ExercisePersonalRecord:
     try:
         return store.get_trainee_exercise_pr(trainee_id, exercise_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/trainers/{trainer_id}/dashboard", response_model=TrainerDashboardStats)
+def get_trainer_dashboard(trainer_id: int) -> TrainerDashboardStats:
+    try:
+        return store.get_trainer_dashboard(trainer_id)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

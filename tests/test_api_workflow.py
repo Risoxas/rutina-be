@@ -259,3 +259,15 @@ def test_workout_log_calculates_total_volume() -> None:
 
     missing_pr = client.get(f"/api/v1/trainees/{trainee_id}/exercises/9999/pr")
     assert missing_pr.status_code == 404
+
+
+def test_trainer_dashboard_stats() -> None:
+    dash_res = client.get("/api/v1/trainers/1/dashboard")
+    assert dash_res.status_code == 200
+    data = dash_res.json()
+    assert data["trainer_id"] == 1
+    assert data["trainee_count"] >= 1
+    assert data["total_workout_logs"] >= 1
+
+    missing = client.get("/api/v1/trainers/9999/dashboard")
+    assert missing.status_code == 404

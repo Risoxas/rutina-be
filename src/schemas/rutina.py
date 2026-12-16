@@ -151,3 +151,10 @@ class ExercisePersonalRecord(BaseModel):
     max_weight: float = 0.0
     max_reps_at_pr: int = 0
     total_sets: int = 0
+
+
+class TrainerDashboardStats(BaseModel):
+    trainer_id: int
+    trainee_count: int
+    total_routines: int
+    total_workout_logs: int
