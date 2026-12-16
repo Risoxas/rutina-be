@@ -14,6 +14,7 @@ from src.schemas.rutina import (
     RoutineUpdate,
     TraineeCreate,
     TraineeProgressSummary,
+    TrainerDashboardStats,
     UserRead,
     WorkoutLogCreate,
     WorkoutLogRead,
@@ -283,6 +284,18 @@ class RutinaStore:
             max_weight=max_weight,
             max_reps_at_pr=max_reps_at_pr,
             total_sets=len(matching),
+        )
+
+    def get_trainer_dashboard(self, trainer_id: int) -> TrainerDashboardStats:
+        trainees = self.list_trainees(trainer_id)
+        trainee_ids = {t.id for t in trainees}
+        total_routines = sum(1 for r in self._routines.values() if r.trainee_id in trainee_ids)
+        total_logs = sum(1 for log in self._workout_logs.values() if log.trainee_id in trainee_ids)
+        return TrainerDashboardStats(
+            trainer_id=trainer_id,
+            trainee_count=len(trainees),
+            total_routines=total_routines,
+            total_workout_logs=total_logs,
         )
 
 
