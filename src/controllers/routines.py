@@ -74,6 +74,16 @@ def update_exercise(exercise_id: int, payload: ExerciseUpdate) -> ExerciseRead:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+@router.delete("/exercises/{exercise_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_exercise(exercise_id: int) -> None:
+    try:
+        store.delete_exercise(exercise_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
 @router.post("/routines", response_model=RoutineRead, status_code=status.HTTP_201_CREATED)
 def create_routine(payload: RoutineCreate) -> RoutineRead:
     try:

@@ -111,6 +111,18 @@ class RutinaStore:
         self._exercises[exercise_id] = updated
         return updated
 
+    def delete_exercise(self, exercise_id: int) -> None:
+        if exercise_id not in self._exercises:
+            raise LookupError("Exercise not found.")
+        in_use = any(
+            item.exercise_id == exercise_id
+            for routine in self._routines.values()
+            for item in routine.exercises
+        )
+        if in_use:
+            raise ValueError("Exercise is referenced by an existing routine.")
+        del self._exercises[exercise_id]
+
     def create_routine(self, payload: RoutineCreate) -> RoutineRead:
         trainee = self._users.get(payload.trainee_id)
         if not trainee:
