@@ -8,6 +8,7 @@ from src.schemas.rutina import (
     ExercisePersonalRecord,
     ExerciseRead,
     ExerciseUpdate,
+    RoutineCloneRequest,
     RoutineCreate,
     RoutineExerciseRead,
     RoutineRead,
@@ -194,6 +195,24 @@ class RutinaStore:
         )
         self._routines[routine_id] = updated
         return updated
+
+    def clone_routine(self, routine_id: int, payload: RoutineCloneRequest) -> RoutineRead:
+        source = self._routines.get(routine_id)
+        if not source:
+            raise LookupError("Routine not found.")
+        if payload.trainee_id not in self._users:
+            raise LookupError("Trainee not found.")
+
+        cloned = RoutineRead(
+            id=self._next_routine_id,
+            name=payload.name if payload.name is not None else f"{source.name} (Copy)",
+            description=source.description,
+            trainee_id=payload.trainee_id,
+            exercises=[item.model_copy() for item in source.exercises],
+        )
+        self._routines[cloned.id] = cloned
+        self._next_routine_id += 1
+        return cloned
 
     def log_workout(self, payload: WorkoutLogCreate) -> WorkoutLogRead:
         if payload.trainee_id not in self._users:
