@@ -310,3 +310,35 @@ def test_clone_routine_to_another_trainee() -> None:
         json={"trainee_id": t2["id"]},
     )
     assert missing_res.status_code == 404
+
+
+def test_delete_exercise_and_conflict_when_referenced() -> None:
+    trainee = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "del-ex@rutina.app", "name": "Delete Ex"},
+    ).json()
+    used_ex = client.post(
+        "/api/v1/exercises",
+        json={"name": "Barbell Row"},
+    ).json()
+    unused_ex = client.post(
+        "/api/v1/exercises",
+        json={"name": "Face Pull"},
+    ).json()
+    client.post(
+        "/api/v1/routines",
+        json={
+            "name": "Pull Day",
+            "trainee_id": trainee["id"],
+            "exercises": [{"exercise_id": used_ex["id"], "sets": 3, "reps": 10, "order": 1}],
+        },
+    )
+
+    conflict_res = client.delete(f"/api/v1/exercises/{used_ex['id']}")
+    assert conflict_res.status_code == 409
+
+    delete_res = client.delete(f"/api/v1/exercises/{unused_ex['id']}")
+    assert delete_res.status_code == 204
+
+    missing_res = client.delete(f"/api/v1/exercises/{unused_ex['id']}")
+    assert missing_res.status_code == 404
