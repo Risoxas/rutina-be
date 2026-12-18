@@ -271,3 +271,42 @@ def test_trainer_dashboard_stats() -> None:
 
     missing = client.get("/api/v1/trainers/9999/dashboard")
     assert missing.status_code == 404
+
+
+def test_clone_routine_to_another_trainee() -> None:
+    t1 = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "clone1@rutina.app", "name": "Clone One"},
+    ).json()
+    t2 = client.post(
+        "/api/v1/trainers/1/trainees",
+        json={"email": "clone2@rutina.app", "name": "Clone Two"},
+    ).json()
+    ex = client.post(
+        "/api/v1/exercises",
+        json={"name": "Goblet Squat", "video_url": "https://youtu.be/MeIiIdaXTsg"},
+    ).json()
+    source = client.post(
+        "/api/v1/routines",
+        json={
+            "name": "Full Body Starter",
+            "trainee_id": t1["id"],
+            "exercises": [{"exercise_id": ex["id"], "sets": 3, "reps": 12, "order": 1}],
+        },
+    ).json()
+
+    clone_res = client.post(
+        f"/api/v1/routines/{source['id']}/clone",
+        json={"trainee_id": t2["id"]},
+    )
+    assert clone_res.status_code == 201
+    cloned = clone_res.json()
+    assert cloned["trainee_id"] == t2["id"]
+    assert cloned["name"] == "Full Body Starter (Copy)"
+    assert cloned["exercises"][0]["video_url"] == "https://youtu.be/MeIiIdaXTsg"
+
+    missing_res = client.post(
+        "/api/v1/routines/9999/clone",
+        json={"trainee_id": t2["id"]},
+    )
+    assert missing_res.status_code == 404

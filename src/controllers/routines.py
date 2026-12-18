@@ -7,6 +7,7 @@ from src.schemas.rutina import (
     ExercisePersonalRecord,
     ExerciseRead,
     ExerciseUpdate,
+    RoutineCloneRequest,
     RoutineCreate,
     RoutineRead,
     RoutineUpdate,
@@ -109,6 +110,18 @@ def delete_routine(routine_id: int) -> None:
 def update_routine(routine_id: int, payload: RoutineUpdate) -> RoutineRead:
     try:
         return store.update_routine(routine_id, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post(
+    "/routines/{routine_id}/clone",
+    response_model=RoutineRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def clone_routine(routine_id: int, payload: RoutineCloneRequest) -> RoutineRead:
+    try:
+        return store.clone_routine(routine_id, payload)
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
